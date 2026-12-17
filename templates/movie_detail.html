@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ movie.title }} | Book Seats - Movie Magic</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2333;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --vip: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; font-weight: 800; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid; place-items: center; color: #090d16; font-weight: 900;
+    }
+    .nav-links { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; font-size: 0.92rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .mode-pill {
+      font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--accent);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+
+    .back-link { display: inline-block; margin-bottom: 1rem; color: var(--muted); font-size: 0.9rem; }
+    .back-link:hover { color: var(--accent); }
+
+    .movie-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .banner-poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .movie-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(9, 13, 22, 0.92) 0%, rgba(9, 13, 22, 0.72) 55%, rgba(9, 13, 22, 0.52) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .movie-banner > div {
+      position: relative;
+      z-index: 2;
+    }
+    .movie-banner h1 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.5rem; }
+    .banner-meta { display: flex; gap: 0.7rem; flex-wrap: wrap; font-size: 0.85rem; margin-bottom: 0.9rem; }
+    .pill {
+      padding: 0.22rem 0.65rem; border-radius: 999px;
+      background: rgba(9, 13, 22, 0.7); border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 600;
+    }
+    .banner-desc { max-width: 720px; color: #e2e8f0; font-size: 0.95rem; margin-bottom: 0.65rem; }
+    .cast-line { font-size: 0.85rem; color: #cbd5e1; }
+
+    /* Layout Grid */
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      margin-bottom: 1.35rem;
+    }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 0.9rem; }
+
+    /* Showtime Cards */
+    .showtime-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+    .show-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      color: var(--text);
+    }
+    .show-card:hover { border-color: rgba(245, 158, 11, 0.5); }
+    .show-card.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .show-time { font-size: 1.1rem; font-weight: 800; color: var(--accent); }
+    .show-theater { font-size: 0.86rem; font-weight: 600; margin-top: 0.2rem; }
+    .show-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+    .crowd-tag {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+    .crowd-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .crowd-warning { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .crowd-danger { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    /* Smart Seat Bar */
+    .smart-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .smart-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    select, input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.6rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
+      border: none; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-smart { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; }
+    .btn-smart:hover { filter: brightness(1.1); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    /* Theater Screen & Seats */
+    .screen-wrapper { text-align: center; margin-bottom: 1.5rem; }
+    .screen-curve {
+      height: 14px;
+      width: 82%;
+      margin: 0 auto 0.4rem;
+      border-top: 4px solid var(--accent);
+      border-radius: 50% / 100% 100% 0 0;
+      box-shadow: 0 -8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .screen-label { font-size: 0.74rem; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; }
+
+    .seat-grid-wrapper { overflow-x: auto; padding-bottom: 0.5rem; }
+    .seat-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+      min-width: 470px;
+    }
+    .row-label {
+      width: 24px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+    .seat {
+      width: 36px;
+      height: 34px;
+      border-radius: 8px 8px 4px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .seat:hover:not(.booked) { transform: scale(1.08); border-color: var(--accent); }
+    .seat.vip { border-color: rgba(168, 85, 247, 0.55); background: rgba(168, 85, 247, 0.12); }
+    .seat.selected { background: var(--accent); color: #090d16; border-color: var(--accent); }
+    .seat.smart-pick { box-shadow: 0 0 0 2px #38bdf8; }
+    .seat.booked {
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.25);
+      border-color: transparent;
+      cursor: not-allowed;
+    }
+    .aisle-gap { width: 16px; }
+
+    .legend {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      margin-top: 1.15rem; font-size: 0.8rem; color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .legend-box { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+
+    /* Summary Sidebar */
+    .summary-card { position: sticky; top: 82px; }
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.55rem 0; font-size: 0.9rem; border-bottom: 1px solid var(--border);
+    }
+    .summary-total { font-size: 1.15rem; font-weight: 800; color: var(--accent); border-bottom: none; padding-top: 0.85rem; }
+    .form-group { margin-top: 0.85rem; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .form-group input, .form-group select { width: 100%; }
+
+    .alert {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    /* E-Ticket Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; place-items: center; z-index: 100; padding: 1rem;
+    }
+    .modal-backdrop.open { display: grid; }
+    .ticket-modal {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      max-width: 470px;
+      width: 100%;
+      padding: 1.65rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .ticket-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px dashed var(--border); padding-bottom: 0.9rem; margin-bottom: 1rem;
+    }
+    .ticket-badge {
+      background: rgba(16, 185, 129, 0.18); color: #34d399;
+      padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    }
+    .qr-box {
+      margin: 1rem 0;
+      padding: 0.9rem;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+      text-align: center;
+      font-family: monospace;
+    }
+
+    @media (max-width: 900px) {
+      .booking-layout { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand"><span class="brand-badge">MM</span><span>Movie Magic</span></a>
+      <div class="nav-links">
+        <a href="/">Movies</a>
+        <a href="/bookings">My Bookings</a>
+        <a href="/aws-status">AWS Status</a>
+        <span class="mode-pill">Mode: {{ 'AWS Live' if aws_mode == 'aws' else 'Local Demo' }}</span>
+        {% if user %}
+          <span>Hi, <strong>{{ user.full_name }}</strong></span>
+          <a href="/logout">Logout</a>
+        {% else %}
+          <a href="/auth">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/" class="back-link">&larr; Back to All Movies</a>
+
+    <section class="movie-banner" style="background: {{ movie.gradient }};">
+      <img
+        class="banner-poster-img"
+        src="{{ movie.posterUrl }}"
+        alt="{{ movie.title }} poster"
+        onerror="this.style.display='none';"
+      />
+      <div>
+        <div class="banner-meta">
+          <span class="pill">{{ movie.genre }}</span>
+          <span class="pill">{{ movie.rating }}</span>
+          <span class="pill">{{ movie.duration_mins }} mins</span>
+          <span class="pill">★ {{ movie.imdb_score }}</span>
+        </div>
+        <h1>{{ movie.title }}</h1>
+        <p class="banner-desc">{{ movie.description }}</p>
+        <p class="cast-line"><strong>Starring:</strong> {{ (movie.cast or [])|join(', ') }}</p>
+      </div>
+    </section>
+
+    <div class="booking-layout">
+      <div>
+        <div class="panel">
+          <h2>1. Select Showtime &amp; Format</h2>
+          <div class="showtime-list" id="showtimeList">
+            {% for show in showtimes %}
+            <button
+              type="button"
+              class="show-card {% if loop.first %}active{% endif %}"
+              data-show-id="{{ show.show_id }}"
+            >
+              <div class="show-time">{{ show.show_time }} &bull; {{ show.format }}</div>
+              <div class="show-theater">{{ show.theater_name }}</div>
+              <div class="show-meta">{{ show.city }} &bull; {{ show.show_date }} &bull; {{ show.screen_name }}</div>
+              <div class="show-meta">Regular <span class="inr-price" data-amount="{{ show.base_price }}">₹{{ show.base_price }}</span> &bull; VIP <span class="inr-price" data-amount="{{ show.vip_price }}">₹{{ show.vip_price }}</span></div>
+              <span class="crowd-tag crowd-{{ show.crowd.status_tone }}">
+                {{ show.crowd.status_label }} ({{ show.crowd.available_count }} left)
+              </span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Choose Your Seats</h2>
+          <div class="smart-bar">
+            <div>
+              <strong>✨ Smart Seat Finder</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">Auto-picks best centered acoustics &amp; sightlines</div>
+            </div>
+            <div class="smart-controls">
+              <select id="smartCount">
+                <option value="1">1 Seat</option>
+                <option value="2" selected>2 Seats</option>
+                <option value="3">3 Seats</option>
+                <option value="4">4 Seats</option>
+              </select>
+              <label style="font-size:0.82rem; display:flex; align-items:center; gap:0.35rem;">
+                <input type="checkbox" id="preferVip" /> VIP Rows (E-F)
+              </label>
+              <button type="button" id="smartPickBtn" class="btn btn-smart">✨ Smart Pick</button>
+            </div>
+          </div>
+
+          <div class="screen-wrapper">
+            <div class="screen-curve"></div>
+            <div class="screen-label">Cinema Screen This Way</div>
+          </div>
+
+          <div class="seat-grid-wrapper" id="seatGrid"></div>
+
+          <div class="legend">
+            <div class="legend-item"><span class="legend-box" style="background:var(--surface-2);"></span> Regular</div>
+            <div class="legend-item"><span class="legend-box" style="background:rgba(168,85,247,0.2); border-color:var(--vip);"></span> VIP Recliner (E-F)</div>
+            <div class="legend-item"><span class="legend-box" style="background:var(--accent);"></span> Selected</div>
+            <div class="legend-item"><span class="legend-box" style="background:rgba(255,255,255,0.06); border-color:transparent;"></span> Booked</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel summary-card">
+        <h2>3. Booking Summary</h2>
+        <div class="summary-row"><span>Movie</span><strong>{{ movie.title }}</strong></div>
+        <div class="summary-row"><span>Showtime</span><strong id="sumShowtime">-</strong></div>
+        <div class="summary-row"><span>Theater</span><strong id="sumTheater">-</strong></div>
+        <div class="summary-row"><span>Selected Seats</span><strong id="sumSeats">None</strong></div>
+        <div class="summary-row"><span>Tickets Subtotal</span><span id="sumSubtotal">₹0</span></div>
+        <div class="summary-row"><span>Convenience Fee</span><span id="sumFee">₹0</span></div>
+        <div class="summary-row summary-total"><span>Total Amount</span><span id="sumTotal">₹0</span></div>
+
+        {% if not user %}
+        <div class="form-group">
+          <label for="guestName">Your Name (for E-Ticket)</label>
+          <input type="text" id="guestName" placeholder="Alex Rivera" />
+        </div>
+        <div class="form-group">
+          <label for="guestEmail">Email Address (for E-Ticket &amp; SNS)</label>
+          <input type="email" id="guestEmail" placeholder="alex@example.com" />
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="paymentMethod">Payment Method</label>
+          <select id="paymentMethod">
+            <option value="UPI (GPay / PhonePe / Paytm)">UPI (GPay / PhonePe / Paytm)</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+            <option value="NetBanking / Wallet">NetBanking / Wallet</option>
+          </select>
+        </div>
+
+        <div class="alert alert-error" id="bookingError"></div>
+
+        <button type="button" id="confirmBookingBtn" class="btn btn-primary" style="width:100%; margin-top:1rem; padding:0.8rem;">
+          Confirm &amp; Book Tickets
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <!-- E-Ticket Confirmation Modal -->
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="ticket-modal">
+      <div class="ticket-header">
+        <div>
+          <div style="font-size:0.78rem; color:var(--muted);">MOVIE MAGIC DIGITAL PASS</div>
+          <h3 id="modalMovieTitle" style="font-size:1.25rem;"></h3>
+        </div>
+        <span class="ticket-badge">CONFIRMED</span>
+      </div>
+      <div id="modalDetails" style="font-size:0.9rem; display:grid; gap:0.4rem;"></div>
+      <div class="qr-box">
+        <div style="font-size:0.75rem; color:var(--muted);">SCAN AT THEATER GATE</div>
+        <div id="modalBookingCode" style="font-size:1.25rem; font-weight:800; color:var(--accent); margin-top:0.2rem;"></div>
+      </div>
+      <div id="modalSnsStatus" style="font-size:0.8rem; color:#34d399; margin-bottom:1rem;"></div>
+      <div style="display:flex; gap:0.75rem;">
+        <a href="/bookings" class="btn btn-primary" style="flex:1;">Go to My Bookings</a>
+        <button type="button" id="closeModalBtn" class="btn btn-outline">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHOWTIMES = {{ showtimes|tojson }};
+    const ROWS = {{ rows|tojson }};
+    const COLS = {{ cols|tojson }};
+    const VIP_ROWS = new Set({{ vip_rows|tojson }});
+    const FEE_PER_TICKET = {{ convenience_fee }};
+    const IS_LOGGED_IN = {{ 'true' if user else 'false' }};
+    const inrFormatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    });
+    function formatINR(amount) {
+      return inrFormatter.format(Number(amount) || 0);
+    }
+    document.querySelectorAll(".inr-price").forEach((el) => {
+      el.textContent = formatINR(el.dataset.amount);
+    });
+
+    let activeShow = SHOWTIMES[0] || null;
+    let selectedSeats = [];
+    let smartHighlighted = new Set();
+
+    const seatGrid = document.getElementById("seatGrid");
+    const showCards = document.querySelectorAll(".show-card");
+    const bookingError = document.getElementById("bookingError");
+
+    function renderSeats() {
+      if (!activeShow) {
+        seatGrid.innerHTML = "<p style='color:var(--muted)'>No showtimes available.</p>";
+        return;
+      }
+      const bookedSet = new Set(activeShow.booked_seats || []);
+      seatGrid.innerHTML = "";
+
+      ROWS.forEach((row) => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "seat-row";
+
+        const labelLeft = document.createElement("span");
+        labelLeft.className = "row-label";
+        labelLeft.textContent = row;
+        rowDiv.appendChild(labelLeft);
+
+        COLS.forEach((col) => {
+          if (col === 6) {
+            const gap = document.createElement("span");
+            gap.className = "aisle-gap";
+            rowDiv.appendChild(gap);
+          }
+          const seatId = `${row}${col}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seat";
+          btn.textContent = seatId;
+
+          if (VIP_ROWS.has(row)) btn.classList.add("vip");
+          if (bookedSet.has(seatId)) {
+            btn.classList.add("booked");
+            btn.disabled = true;
+          }
+          if (selectedSeats.includes(seatId)) btn.classList.add("selected");
+          if (smartHighlighted.has(seatId)) btn.classList.add("smart-pick");
+
+          btn.addEventListener("click", () => toggleSeat(seatId));
+          rowDiv.appendChild(btn);
+        });
+
+        rowDiv.appendChild(labelLeft.cloneNode(true));
+        seatGrid.appendChild(rowDiv);
+      });
+
+      updateSummary();
+    }
+
+    function toggleSeat(seatId) {
+      bookingError.style.display = "none";
+      if (selectedSeats.includes(seatId)) {
+        selectedSeats = selectedSeats.filter((s) => s !== seatId);
+      } else {
+        if (selectedSeats.length >= 6) {
+          showError("You can book up to 6 seats in a single transaction.");
+          return;
+        }
+        selectedSeats.push(seatId);
+      }
+      selectedSeats.sort();
+      renderSeats();
+    }
+
+    function updateSummary() {
+      if (!activeShow) return;
+      document.getElementById("sumShowtime").textContent = `${activeShow.show_date} • ${activeShow.show_time} (${activeShow.format})`;
+      document.getElementById("sumTheater").textContent = activeShow.theater_name;
+      document.getElementById("sumSeats").textContent = selectedSeats.length ? selectedSeats.join(", ") : "None";
+
+      const subtotal = selectedSeats.reduce((acc, s) => {
+        return acc + (VIP_ROWS.has(s[0]) ? Number(activeShow.vip_price) : Number(activeShow.base_price));
+      }, 0);
+      const fee = selectedSeats.length * FEE_PER_TICKET;
+      const total = subtotal + fee;
+
+      document.getElementById("sumSubtotal").textContent = formatINR(subtotal);
+      document.getElementById("sumFee").textContent = formatINR(fee);
+      document.getElementById("sumTotal").textContent = formatINR(total);
+    }
+
+    function showError(msg) {
+      bookingError.textContent = msg;
+      bookingError.style.display = "block";
+    }
+
+    showCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        showCards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        activeShow = SHOWTIMES.find((s) => s.show_id === card.dataset.showId);
+        selectedSeats = [];
+        smartHighlighted.clear();
+        bookingError.style.display = "none";
+        renderSeats();
+      });
+    });
+
+    document.getElementById("smartPickBtn").addEventListener("click", async () => {
+      if (!activeShow) return;
+      const count = document.getElementById("smartCount").value;
+      const vip = document.getElementById("preferVip").checked;
+      const res = await fetch(`/api/showtimes/${activeShow.show_id}/smart-seats?count=${count}&vip=${vip}`);
+      const data = await res.json();
+      if (data.recommended_seats && data.recommended_seats.length) {
+        selectedSeats = data.recommended_seats.slice();
+        smartHighlighted = new Set(selectedSeats);
+        renderSeats();
+      } else {
+        showError("Not enough seats left in this showtime.");
+      }
+    });
+
+    document.getElementById("confirmBookingBtn").addEventListener("click", async () => {
+      bookingError.style.display = "none";
+      if (!activeShow) return;
+      if (!selectedSeats.length) {
+        showError("Please select at least 1 seat or click Smart Pick.");
+        return;
+      }
+
+      const payload = {
+        show_id: activeShow.show_id,
+        seats: selectedSeats,
+        payment_method: document.getElementById("paymentMethod").value,
+      };
+
+      if (!IS_LOGGED_IN) {
+        const guestName = document.getElementById("guestName").value.trim();
+        const guestEmail = document.getElementById("guestEmail").value.trim();
+        if (!guestName || !guestEmail) {
+          showError("Please enter your name and email for the E-Ticket.");
+          return;
+        }
+        payload.customer_name = guestName;
+        payload.email = guestEmail;
+      }
+
+      const btn = document.getElementById("confirmBookingBtn");
+      btn.disabled = true;
+      btn.textContent = "Confirming with AWS...";
+
+      try {
+        const res = await fetch("/api/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Booking failed.");
+        } else {
+          const b = data.booking;
+          activeShow.booked_seats = (activeShow.booked_seats || []).concat(b.seats);
+          selectedSeats = [];
+          smartHighlighted.clear();
+          renderSeats();
+
+          document.getElementById("modalMovieTitle").textContent = `${b.movie_title} (${b.format})`;
+          document.getElementById("modalDetails").innerHTML = `
+            <div><strong>Theater:</strong> ${b.theater_name} (${b.screen_name})</div>
+            <div><strong>Showtime:</strong> ${b.show_date} at ${b.show_time}</div>
+            <div><strong>Seats:</strong> ${b.seats.join(", ")}</div>
+            <div><strong>Total Paid:</strong> ${formatINR(b.total_amount)}</div>
+          `;
+          document.getElementById("modalBookingCode").textContent = b.booking_id;
+          document.getElementById("modalSnsStatus").textContent = `SNS Notification: ${b.sns_notification_status}`;
+          document.getElementById("ticketModal").classList.add("open");
+        }
+      } catch (err) {
+        showError("Network error while confirming booking.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm & Book Tickets";
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("ticketModal").classList.remove("open");
+    });
+
+    renderSeats();
+  </script>
+</body>
+</html>

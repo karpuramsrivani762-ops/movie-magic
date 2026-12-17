@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Magic | Smart Movie Ticket Booking System</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2333;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      color: #090d16;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .mode-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(30, 27, 75, 0.65));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2.25rem;
+      margin-bottom: 2.25rem;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 580px;
+      margin-bottom: 1.4rem;
+    }
+    .smart-mood-box {
+      background: rgba(9, 13, 22, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+    }
+    .smart-mood-box h3 { font-size: 1rem; margin-bottom: 0.45rem; }
+    .smart-mood-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.9rem; }
+    .mood-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .mood-chip {
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mood-chip:hover, .mood-chip.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      align-items: center;
+      background: var(--surface);
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .filter-bar input, .filter-bar select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .filter-bar input { flex: 1; min-width: 210px; }
+    .filter-bar input:focus, .filter-bar select:focus { border-color: var(--accent); }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.15rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .section-header h2 { font-size: 1.35rem; font-weight: 700; }
+    .section-header span { color: var(--muted); font-size: 0.88rem; }
+
+    /* Movie Grid */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 2.75rem;
+    }
+    .movie-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .poster {
+      height: 190px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transition: transform 0.35s ease;
+    }
+    .movie-card:hover .poster-img {
+      transform: scale(1.04);
+    }
+    .poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 13, 22, 0.72) 0%, rgba(9, 13, 22, 0.14) 42%, rgba(17, 24, 39, 0.96) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .poster-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .imdb-badge { color: #fbbf24; }
+    .poster-title {
+      position: relative;
+      z-index: 2;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    }
+    .card-body {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.65rem;
+    }
+    .meta-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .desc {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .format-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 0.35rem;
+    }
+    .format-tag {
+      font-size: 0.72rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .card-footer {
+      padding: 0.9rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .price-label { font-size: 0.82rem; color: var(--muted); }
+    .price-label strong { color: var(--text); font-size: 1rem; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 1.5rem; }
+    }
+    /* Location, Date & Show Timing Selector Bar */
+    .schedule-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      margin: 1rem 0 0.85rem;
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      background: rgba(17, 24, 52, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 28px rgba(4, 7, 22, 0.45);
+    }
+    .schedule-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .schedule-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    @media (max-width: 960px) {
+      .schedule-divider { display: none; }
+    }
+
+    /* Location Popover */
+    .location-wrapper {
+      position: relative;
+    }
+    .location-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      white-space: nowrap;
+    }
+    .location-trigger:hover,
+    .location-trigger.open {
+      border-color: #F5A623;
+      background: rgba(245, 166, 35, 0.12);
+    }
+    .location-trigger .pin-icon {
+      color: #F5A623;
+      font-size: 0.95rem;
+    }
+    .location-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 60;
+      width: 260px;
+      padding: 0.75rem;
+      border-radius: 14px;
+      background: rgba(15, 20, 46, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .location-popover.open {
+      display: block;
+    }
+    .location-search {
+      width: 100%;
+      padding: 0.45rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 0.82rem;
+      outline: none;
+      margin-bottom: 0.5rem;
+      box-sizing: border-box;
+    }
+    .location-search:focus {
+      border-color: #F5A623;
+    }
+    .use-location-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 10px;
+      border: 1px dashed rgba(245, 166, 35, 0.45);
+      background: rgba(245, 166, 35, 0.08);
+      color: #fbbf24;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      transition: background 0.2s;
+    }
+    .use-location-btn:hover {
+      background: rgba(245, 166, 35, 0.18);
+    }
+    .city-list {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .city-option {
+      text-align: left;
+      padding: 0.42rem 0.65rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .city-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .city-option.active {
+      background: #F5A623;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Date & Time Pills */
+    .date-pills, .time-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .sched-pill {
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .sched-pill:hover {
+      border-color: rgba(245, 166, 35, 0.6);
+      color: #fff;
+    }
+    .sched-pill.active {
+      background: #F5A623;
+      border-color: #F5A623;
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(245, 166, 35, 0.35);
+    }
+    .custom-time-range {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: 0.2rem;
+    }
+    .custom-time-range input[type="time"] {
+      padding: 0.24rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      outline: none;
+    }
+    .custom-time-range input[type="time"]:focus {
+      border-color: #F5A623;
+    }
+    .reset-filters-link {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: #fbbf24;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 0.25rem 0.4rem;
+      display: none;
+    }
+    .reset-filters-link.visible {
+      display: inline-block;
+    }
+
+    /* Movie Card Showtime Pills */
+    .card-showtimes {
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-showtimes-meta {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .showtime-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .showtime-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.26rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      background: rgba(245, 166, 35, 0.1);
+      color: #fbbf24;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .showtime-pill-btn:hover {
+      background: #F5A623;
+      color: #0f172a;
+      border-color: #F5A623;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge">MM</span>
+        <span>Movie Magic</span>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="active">Movies</a>
+        <a href="/bookings">My Bookings</a>
+        <a href="/aws-status">AWS Status</a>
+        <span class="mode-pill">Mode: {{ 'AWS Live' if aws_mode == 'aws' else 'Local Demo' }}</span>
+        {% if user %}
+          <span>Hi, <strong>{{ user.full_name }}</strong></span>
+          <a href="/logout" class="btn btn-outline">Logout</a>
+        {% else %}
+          <a href="/auth" class="btn btn-primary">Sign In / Join</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="hero-tag">Smart Cinema Booking Powered by AWS</span>
+        <h1>Book the Best Seats in Seconds with Movie Magic</h1>
+        <p>
+          Explore curated blockbusters, get AI-inspired smart seat recommendations for the
+          best screen acoustics, and receive instant Amazon SNS ticket confirmations.
+        </p>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <a href="#now-showing" class="btn btn-primary">Explore Now Showing</a>
+          <a href="/bookings" class="btn btn-outline">View E-Tickets</a>
+        </div>
+      </div>
+
+      <div class="smart-mood-box">
+        <h3>✨ Smart Mood Matcher</h3>
+        <p>Pick your vibe tonight and we'll spotlight matching films instantly.</p>
+        <div class="mood-chips" id="moodChips">
+          <button type="button" class="mood-chip active" data-genre="ALL">All Vibes</button>
+          <button type="button" class="mood-chip" data-genre="Sci-Fi">🚀 Mind-Bending</button>
+          <button type="button" class="mood-chip" data-genre="Action">⚡ High-Octane</button>
+          <button type="button" class="mood-chip" data-genre="Thriller">🕵️ Suspense</button>
+          <button type="button" class="mood-chip" data-genre="Comedy">😄 Feel-Good</button>
+          <button type="button" class="mood-chip" data-genre="Drama">🎭 Inspiring</button>
+          <button type="button" class="mood-chip" data-genre="Fantasy">🐉 Epic Adventure</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="schedule-bar" id="scheduleBar" aria-label="Location, Date, and Show Timing">
+      <div class="schedule-group location-wrapper">
+        <button type="button" class="location-trigger" id="locationTrigger" aria-expanded="false">
+          <span class="pin-icon">📍</span>
+          <span id="selectedLocationLabel">All Cities</span>
+          <span style="font-size:0.7rem; opacity:0.75;">▾</span>
+        </button>
+        <div class="location-popover" id="locationPopover">
+          <input type="text" class="location-search" id="locationSearch" placeholder="Search city..." />
+          <button type="button" class="use-location-btn" id="useMyLocationBtn">
+            <span>🎯</span> Use my location
+          </button>
+          <div class="city-list" id="cityList">
+            <button type="button" class="city-option active" data-city="ALL">All Cities</button>
+            {% for c in ["Hyderabad", "Bengaluru", "Chennai", "Mumbai", "Vijayawada", "Tirupati"] %}
+            <button type="button" class="city-option" data-city="{{ c }}">{{ c }}</button>
+            {% endfor %}
+            {% for c in cities %}
+              {% if c not in ["Hyderabad", "Bengaluru", "Chennai", "Mumbai", "Vijayawada", "Tirupati"] %}
+              <button type="button" class="city-option" data-city="{{ c }}">{{ c }}</button>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="schedule-divider"></div>
+
+      <div class="schedule-group date-pills" id="datePills" role="group" aria-label="Select Date"></div>
+
+      <div class="schedule-divider"></div>
+
+      <div class="schedule-group time-pills" id="timePills" role="group" aria-label="Select Show Timing">
+        <button type="button" class="sched-pill active" data-time="ALL">All Times</button>
+        <button type="button" class="sched-pill" data-time="MORNING">Morning (&lt;12 PM)</button>
+        <button type="button" class="sched-pill" data-time="AFTERNOON">Afternoon (12–4 PM)</button>
+        <button type="button" class="sched-pill" data-time="EVENING">Evening (4–7 PM)</button>
+        <button type="button" class="sched-pill" data-time="NIGHT">Night (7 PM+)</button>
+        <div class="custom-time-range" title="Optional custom time range">
+          <input type="time" id="customTimeStart" aria-label="Start time" />
+          <span style="color:#94a3b8; font-size:0.75rem;">–</span>
+          <input type="time" id="customTimeEnd" aria-label="End time" />
+        </div>
+      </div>
+
+      <button type="button" class="reset-filters-link" id="resetFiltersBtn">Reset filters</button>
+    </section>
+
+    <section class="filter-bar">
+      <input type="text" id="searchInput" placeholder="Search movies by title, cast, or smart tag..." />
+      <select id="genreFilter">
+        <option value="ALL">All Genres</option>
+        {% for g in genres %}
+        <option value="{{ g }}">{{ g }}</option>
+        {% endfor %}
+      </select>
+      <select id="formatFilter">
+        <option value="ALL">All Formats</option>
+        {% for fmt in formats %}
+        <option value="{{ fmt }}">{{ fmt }}</option>
+        {% endfor %}
+      </select>
+    </section>
+
+    <section id="smart-picks">
+      <div class="section-header">
+        <h2>✨ Smart Picks {% if user %}for {{ user.full_name }} ({{ user.preferred_genre }}){% else %}Trending Tonight{% endif %}</h2>
+        <span>Curated based on popularity &amp; preferences</span>
+      </div>
+      <div class="movie-grid">
+        {% for movie in smart_picks %}
+        <article
+          class="movie-card smart-pick-card"
+          data-title="{{ movie.title | lower }}"
+          data-genre="{{ movie.genre }}"
+          data-tags="{{ (movie.tags | join(' ')) | lower }}"
+          data-formats="{{ movie.formats | join('|') }}"
+          data-showtimes='{{ movie.showtimes | tojson }}'
+        >
+          <div class="poster" style="background: {{ movie.gradient }};">
+            <img
+              class="poster-img"
+              src="{{ movie.posterUrl }}"
+              alt="{{ movie.title }} poster"
+              loading="lazy"
+              onerror="this.style.display='none';"
+            />
+            <div class="poster-top">
+              <span class="pill">{{ movie.genre }}</span>
+              <span class="pill imdb-badge">★ {{ movie.imdb_score }}</span>
+            </div>
+            <div class="poster-title">{{ movie.title }}</div>
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span>{{ movie.rating }}</span>
+              <span>•</span>
+              <span>{{ movie.duration_mins }} mins</span>
+              <span>•</span>
+              <span>{{ movie.language }}</span>
+            </div>
+            <p class="desc">{{ movie.description }}</p>
+            <div class="format-tags">
+              {% for fmt in movie.formats %}
+              <span class="format-tag">{{ fmt }}</span>
+              {% endfor %}
+            </div>
+            <div class="card-showtimes"></div>
+          </div>
+          <div class="card-footer">
+            <div class="price-label">From <strong class="inr-price" data-amount="{{ movie.min_price }}">₹{{ movie.min_price }}</strong></div>
+            <a href="/movie/{{ movie.movie_id }}" class="btn btn-primary">Book Seats</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="now-showing">
+      <div class="section-header">
+        <h2>🎬 Now Showing</h2>
+        <span id="resultCount">{{ movies|length }} movies available</span>
+      </div>
+      <div class="movie-grid" id="movieGrid">
+        {% for movie in movies %}
+        <article
+          class="movie-card catalog-card"
+          data-title="{{ movie.title|lower }}"
+          data-genre="{{ movie.genre }}"
+          data-tags="{{ (movie.smart_tags or [])|join(' ')|lower }} {{ (movie.cast or [])|join(' ')|lower }}"
+          data-formats="{{ (movie.formats or [])|join('|') }}"
+        >
+          <div class="poster" style="background: {{ movie.gradient }};">
+            <img
+              class="poster-img"
+              src="{{ movie.posterUrl }}"
+              alt="{{ movie.title }} poster"
+              loading="lazy"
+              onerror="this.style.display='none';"
+            />
+            <div class="poster-top">
+              <span class="pill">{{ movie.genre }}</span>
+              <span class="pill imdb-badge">★ {{ movie.imdb_score }}</span>
+            </div>
+            <div class="poster-title">{{ movie.title }}</div>
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span>{{ movie.rating }}</span>
+              <span>•</span>
+              <span>{{ movie.duration_mins }} mins</span>
+              <span>•</span>
+              <span>{{ movie.show_count }} showtime(s)</span>
+            </div>
+            <p class="desc">{{ movie.description }}</p>
+            <div class="format-tags">
+              {% for fmt in movie.formats %}
+              <span class="format-tag">{{ fmt }}</span>
+              {% endfor %}
+            </div>
+            <div class="card-showtimes"></div>
+          </div>
+          <div class="card-footer">
+            <div class="price-label">From <strong class="inr-price" data-amount="{{ movie.min_price }}">₹{{ movie.min_price }}</strong></div>
+            <a href="/movie/{{ movie.movie_id }}" class="btn btn-primary">Select Showtime</a>
+          </div>
+        </article>
+        {% endfor %}
+        <div class="empty-state" id="emptyState" style="display:none;">
+          No movies matched your filter. Try clearing the search or choosing "All Genres".
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Movie Magic &bull; Smart Movie Ticket Booking System &bull; Built with Flask, Boto3, Amazon DynamoDB &amp; SNS
+  </footer>
+
+  <script>
+    const inrFormatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    });
+    document.querySelectorAll(".inr-price").forEach((el) => {
+      const amount = Number(el.dataset.amount);
+      if (!Number.isNaN(amount)) {
+        el.textContent = inrFormatter.format(amount);
+      }
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const genreFilter = document.getElementById("genreFilter");
+    const formatFilter = document.getElementById("formatFilter");
+    const moodChips = document.querySelectorAll(".mood-chip");
+    const cards = document.querySelectorAll(".catalog-card");
+    const smartPickCards = document.querySelectorAll(".smart-pick-card");
+    const resultCount = document.getElementById("resultCount");
+    const emptyState = document.getElementById("emptyState");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+    // Location, Date, Time Slot state
+    const urlParams = new URLSearchParams(window.location.search);
+    let selectedLocation = urlParams.get("city") || "ALL";
+    let selectedDate = urlParams.get("date") || "Today";
+    let selectedTimeSlot = urlParams.get("time") || "ALL";
+    let customStart = urlParams.get("from") || "";
+    let customEnd = urlParams.get("to") || "";
+
+    const locationTrigger = document.getElementById("locationTrigger");
+    const locationPopover = document.getElementById("locationPopover");
+    const locationSearch = document.getElementById("locationSearch");
+    const selectedLocationLabel = document.getElementById("selectedLocationLabel");
+    const useMyLocationBtn = document.getElementById("useMyLocationBtn");
+    const cityOptions = document.querySelectorAll(".city-option");
+    const datePillsContainer = document.getElementById("datePills");
+    const timePills = document.querySelectorAll("#timePills .sched-pill");
+    const customTimeStart = document.getElementById("customTimeStart");
+    const customTimeEnd = document.getElementById("customTimeEnd");
+
+    // Build 7-day date pills
+    function buildDatePills() {
+      const today = new Date();
+      const labels = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        let label;
+        if (i === 0) label = "Today";
+        else if (i === 1) label = "Tomorrow";
+        else {
+          const wk = d.toLocaleDateString("en-US", { weekday: "short" });
+          const day = d.getDate();
+          const mon = d.toLocaleDateString("en-US", { month: "short" });
+          label = `${wk} ${day} ${mon}`;
+        }
+        labels.push(label);
+      }
+
+      datePillsContainer.innerHTML = "";
+      labels.forEach((label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sched-pill" + (selectedDate === label ? " active" : "");
+        btn.dataset.date = label;
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          selectedDate = label;
+          datePillsContainer.querySelectorAll(".sched-pill").forEach((p) => p.classList.toggle("active", p.dataset.date === label));
+          syncUrlParams();
+          filterMovies();
+        });
+        datePillsContainer.appendChild(btn);
+      });
+    }
+
+    function syncUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (selectedLocation !== "ALL") params.set("city", selectedLocation); else params.delete("city");
+      if (selectedDate !== "Today") params.set("date", selectedDate); else params.delete("date");
+      if (selectedTimeSlot !== "ALL") params.set("time", selectedTimeSlot); else params.delete("time");
+      if (customStart) params.set("from", customStart); else params.delete("from");
+      if (customEnd) params.set("to", customEnd); else params.delete("to");
+      const qs = params.toString();
+      const newUrl = window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;
+      window.history.replaceState({}, "", newUrl);
+    }
+
+    function parseShowtimeMinutes(timeStr) {
+      if (!timeStr) return null;
+      const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      const ampm = m[3].toUpperCase();
+      if (ampm === "PM" && h !== 12) h += 12;
+      if (ampm === "AM" && h === 12) h = 0;
+      return h * 60 + min;
+    }
+
+    function parse24hMinutes(val) {
+      if (!val) return null;
+      const [h, m] = val.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function matchesTimeSlot(showTimeStr) {
+      const mins = parseShowtimeMinutes(showTimeStr);
+      if (mins === null) return true;
+
+      if (customStart || customEnd) {
+        const startM = parse24hMinutes(customStart);
+        const endM = parse24hMinutes(customEnd);
+        if (startM !== null && mins < startM) return false;
+        if (endM !== null && mins > endM) return false;
+        return true;
+      }
+
+      if (selectedTimeSlot === "ALL") return true;
+      if (selectedTimeSlot === "MORNING") return mins < 12 * 60;
+      if (selectedTimeSlot === "AFTERNOON") return mins >= 12 * 60 && mins < 16 * 60;
+      if (selectedTimeSlot === "EVENING") return mins >= 16 * 60 && mins < 19 * 60;
+      if (selectedTimeSlot === "NIGHT") return mins >= 19 * 60;
+      return true;
+    }
+
+    function getMatchingShowtimes(card) {
+      let shows = [];
+      try {
+        shows = JSON.parse(card.dataset.showtimes || "[]");
+      } catch {
+        shows = [];
+      }
+      if (!shows.length) return [];
+
+      return shows.filter((s) => {
+        const matchCity = selectedLocation === "ALL" || (s.city || "").toLowerCase() === selectedLocation.toLowerCase();
+        const matchDate = !s.show_date || s.show_date === selectedDate || (selectedDate !== "Today" && selectedDate !== "Tomorrow" && s.show_date === "Today");
+        const matchTime = matchesTimeSlot(s.show_time);
+        return matchCity && matchDate && matchTime;
+      });
+    }
+
+    function renderCardShowtimes(card, matchingShows) {
+      const container = card.querySelector(".card-showtimes");
+      if (!container) return;
+      if (!matchingShows.length) {
+        container.innerHTML = "";
+        return;
+      }
+      const locText = selectedLocation === "ALL" ? (matchingShows[0].city || "All Cities") : selectedLocation;
+      const pillsHtml = matchingShows
+        .slice(0, 4)
+        .map(
+          (s) =>
+            `<a href="/seats/${encodeURIComponent(s.show_id)}" class="showtime-pill-btn" title="${s.theater_name} • ${s.format}">${s.show_time}</a>`
+        )
+        .join("");
+      container.innerHTML = `
+        <div class="card-showtimes-meta">
+          <span>📍 ${locText} • ${selectedDate}</span>
+          <span>${matchingShows.length} show${matchingShows.length === 1 ? "" : "s"}</span>
+        </div>
+        <div class="showtime-pills-row">${pillsHtml}</div>
+      `;
+    }
+
+    function updateResetVisibility() {
+      const isFiltered =
+        selectedLocation !== "ALL" ||
+        selectedDate !== "Today" ||
+        selectedTimeSlot !== "ALL" ||
+        Boolean(customStart) ||
+        Boolean(customEnd) ||
+        searchInput.value.trim() !== "" ||
+        genreFilter.value !== "ALL" ||
+        formatFilter.value !== "ALL";
+      resetFiltersBtn.classList.toggle("visible", isFiltered);
+    }
+
+    function filterCardList(cardList) {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedGenre = genreFilter.value;
+      const selectedFormat = formatFilter.value;
+      let visible = 0;
+
+      cardList.forEach((card) => {
+        const title = card.dataset.title || "";
+        const genre = card.dataset.genre || "";
+        const tags = card.dataset.tags || "";
+        const formats = card.dataset.formats || "";
+
+        const matchQuery = !query || title.includes(query) || tags.includes(query) || genre.toLowerCase().includes(query);
+        const matchGenre = selectedGenre === "ALL" || genre === selectedGenre;
+        const matchFormat = selectedFormat === "ALL" || formats.split("|").includes(selectedFormat);
+
+        const matchingShows = getMatchingShowtimes(card);
+        const hasScheduleFilter = selectedLocation !== "ALL" || selectedTimeSlot !== "ALL" || Boolean(customStart) || Boolean(customEnd);
+        const matchSchedule = !hasScheduleFilter || matchingShows.length > 0;
+
+        const show = matchQuery && matchGenre && matchFormat && matchSchedule;
+        card.style.display = show ? "flex" : "none";
+        if (show) {
+          visible += 1;
+          renderCardShowtimes(card, matchingShows);
+        }
+      });
+
+      return visible;
+    }
+
+    function filterMovies() {
+      const visibleCatalog = filterCardList(cards);
+      filterCardList(smartPickCards);
+
+      resultCount.textContent = `${visibleCatalog} movie${visibleCatalog === 1 ? "" : "s"} available`;
+      emptyState.style.display = visibleCatalog === 0 ? "block" : "none";
+      updateResetVisibility();
+    }
+
+    // Location popover events
+    locationTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = locationPopover.classList.toggle("open");
+      locationTrigger.classList.toggle("open", isOpen);
+      locationTrigger.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) locationSearch.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!locationPopover.contains(e.target) && e.target !== locationTrigger) {
+        locationPopover.classList.remove("open");
+        locationTrigger.classList.remove("open");
+        locationTrigger.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    locationSearch.addEventListener("input", () => {
+      const q = locationSearch.value.trim().toLowerCase();
+      cityOptions.forEach((opt) => {
+        opt.style.display = opt.textContent.toLowerCase().includes(q) ? "block" : "none";
+      });
+    });
+
+    function setLocation(city) {
+      selectedLocation = city;
+      selectedLocationLabel.textContent = city === "ALL" ? "All Cities" : city;
+      cityOptions.forEach((opt) => opt.classList.toggle("active", opt.dataset.city === city));
+      locationPopover.classList.remove("open");
+      locationTrigger.classList.remove("open");
+      syncUrlParams();
+      filterMovies();
+    }
+
+    cityOptions.forEach((opt) => {
+      opt.addEventListener("click", () => setLocation(opt.dataset.city));
+    });
+
+    useMyLocationBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setLocation("Hyderabad");
+        return;
+      }
+      useMyLocationBtn.textContent = "Locating...";
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          useMyLocationBtn.innerHTML = "<span>🎯</span> Use my location";
+          setLocation("Hyderabad");
+        },
+        () => {
+          useMyLocationBtn.innerHTML = "<span>🎯</span> Use my location";
+          setLocation("Hyderabad");
+        },
+        { timeout: 4000 }
+      );
+    });
+
+    // Time slot events
+    timePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        selectedTimeSlot = pill.dataset.time;
+        customStart = "";
+        customEnd = "";
+        customTimeStart.value = "";
+        customTimeEnd.value = "";
+        timePills.forEach((p) => p.classList.toggle("active", p.dataset.time === selectedTimeSlot));
+        syncUrlParams();
+        filterMovies();
+      });
+    });
+
+    [customTimeStart, customTimeEnd].forEach((inp) => {
+      inp.addEventListener("change", () => {
+        customStart = customTimeStart.value;
+        customEnd = customTimeEnd.value;
+        if (customStart || customEnd) {
+          selectedTimeSlot = "CUSTOM";
+          timePills.forEach((p) => p.classList.remove("active"));
+        } else {
+          selectedTimeSlot = "ALL";
+          timePills.forEach((p) => p.classList.toggle("active", p.dataset.time === "ALL"));
+        }
+        syncUrlParams();
+        filterMovies();
+      });
+    });
+
+    // Reset filters
+    resetFiltersBtn.addEventListener("click", () => {
+      selectedLocation = "ALL";
+      selectedDate = "Today";
+      selectedTimeSlot = "ALL";
+      customStart = "";
+      customEnd = "";
+      customTimeStart.value = "";
+      customTimeEnd.value = "";
+      searchInput.value = "";
+      genreFilter.value = "ALL";
+      formatFilter.value = "ALL";
+      moodChips.forEach((c) => c.classList.toggle("active", c.dataset.genre === "ALL"));
+      selectedLocationLabel.textContent = "All Cities";
+      cityOptions.forEach((opt) => opt.classList.toggle("active", opt.dataset.city === "ALL"));
+      timePills.forEach((p) => p.classList.toggle("active", p.dataset.time === "ALL"));
+      buildDatePills();
+      syncUrlParams();
+      filterMovies();
+    });
+
+    searchInput.addEventListener("input", filterMovies);
+    genreFilter.addEventListener("change", () => {
+      moodChips.forEach((c) => c.classList.toggle("active", c.dataset.genre === genreFilter.value));
+      filterMovies();
+    });
+    formatFilter.addEventListener("change", filterMovies);
+
+    moodChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        moodChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        genreFilter.value = chip.dataset.genre;
+        filterMovies();
+        document.getElementById("now-showing").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Initialize on load
+    if (selectedLocation !== "ALL") {
+      selectedLocationLabel.textContent = selectedLocation;
+      cityOptions.forEach((opt) => opt.classList.toggle("active", opt.dataset.city === selectedLocation));
+    }
+    if (customStart) customTimeStart.value = customStart;
+    if (customEnd) customTimeEnd.value = customEnd;
+    timePills.forEach((p) => p.classList.toggle("active", p.dataset.time === selectedTimeSlot));
+    buildDatePills();
+    filterMovies();
+  </script>
+</body>
+</html>
